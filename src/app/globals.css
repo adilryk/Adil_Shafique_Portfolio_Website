@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+/* Room to scroll beside a pinned stage. Keep in step with PipelineShowcase. */
+@custom-variant pinned {
+  @media screen and (min-width: 48rem) and (pointer: fine) {
+    html[data-motion="full"] & {
+      @slot;
+    }
+  }
+}
+
+:root {
+  --bg-void: #05070a;
+  --bg-panel: rgba(12, 16, 23, 0.84);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --ink-primary: #eaecef;
+  --ink-muted: #7d8899;
+  --accent: #38bdf8;
+
+  /* Thickness of the fixed HUD frame. Content is inset by the same amounts. */
+  --hud-top: 3.5rem;
+  --hud-bottom: 0rem;
+  --hud-left: 0rem;
+
+  color-scheme: dark;
+}
+
+html[data-accent="acid"] {
+  --accent: #a3e635;
+}
+
+html[data-accent="amber"] {
+  --accent: #f59e0b;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --hud-bottom: 2.5rem;
+    --hud-left: 3.5rem;
+  }
+}
+
+@theme inline {
+  --color-void: var(--bg-void);
+  --color-panel: var(--bg-panel);
+  --color-hairline: var(--border-hairline);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --ease-crisp: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-plus-jakarta-sans);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+@layer base {
+  html {
+    background: var(--bg-void);
+    scrollbar-gutter: stable;
+    scroll-padding-top: calc(var(--hud-top) + 1.5rem);
+    scroll-padding-bottom: calc(var(--hud-bottom) + 1.5rem);
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--bg-void);
+    color: var(--ink-primary);
+    font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  /* Large letters carry blank space on their left. This lines them up with the text below. */
+  h1,
+  h2 {
+    margin-left: -0.04em;
+  }
+
+  /* Keeps a single word from ending up alone on the last line. */
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg-void);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Readouts, spec values and indices. */
+@utility telemetry {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility page-gutter {
+  padding-inline: 1.25rem;
+
+  @media (min-width: 48rem) {
+    padding-inline: 2.5rem;
+  }
+
+  @media (min-width: 80rem) {
+    padding-inline: 4rem;
+  }
+}
+
+@utility text-link {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Text in front of the particle field. Darkens the particles right around each letter. */
+@utility over-field {
+  text-shadow:
+    0 0 0.06em var(--bg-void),
+    0 0 0.12em var(--bg-void),
+    0 0 0.25em var(--bg-void),
+    0 0 0.4em var(--bg-void);
+}
+
+/* Static radial grid: what the 3D stage falls back to without a GPU. */
+@utility radial-grid {
+  background-image:
+    radial-gradient(circle at center, var(--bg-void) 0 12%, transparent 12%),
+    repeating-radial-gradient(
+      circle at center,
+      transparent 0 calc(3.5rem - 1px),
+      var(--border-hairline) calc(3.5rem - 1px) 3.5rem
+    );
+  mask-image: radial-gradient(closest-side, #000 25%, transparent);
+}
+
+@utility lab-slider {
+  appearance: none;
+  width: 100%;
+  height: 1.75rem;
+  background: linear-gradient(var(--ink-muted), var(--ink-muted)) center / 100% 1px no-repeat;
+  cursor: ew-resize;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.625rem;
+    height: 1.25rem;
+    background: var(--accent);
+  }
+
+  &::-moz-range-thumb {
+    width: 0.625rem;
+    height: 1.25rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/*
+ * Dialogs enter from where they live and leave faster than they arrive. The
+ * discrete properties only keep a dialog on screen until its exit has finished.
+ */
+@utility palette-motion {
+  opacity: 0;
+  transform: translateY(-0.5rem) scale(0.985);
+  transition:
+    opacity 110ms var(--ease-crisp),
+    transform 110ms var(--ease-crisp),
+    display 110ms allow-discrete,
+    overlay 110ms allow-discrete;
+
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 110ms var(--ease-crisp),
+      display 110ms allow-discrete,
+      overlay 110ms allow-discrete;
+  }
+
+  &[open],
+  &[open]::backdrop {
+    opacity: 1;
+    transform: none;
+    transition-duration: 160ms;
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: translateY(-0.5rem) scale(0.985);
+    }
+
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@utility drawer-motion {
+  transform: translateX(100%);
+  transition:
+    transform 180ms var(--ease-crisp),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+
+  &::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms var(--ease-crisp),
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  &[open],
+  &[open]::backdrop {
+    opacity: 1;
+    transform: none;
+    transition-duration: 280ms;
+  }
+
+  @starting-style {
+    &[open] {
+      transform: translateX(100%);
+    }
+
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::backdrop,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media print {
+  :root,
+  html[data-accent] {
+    --bg-void: #ffffff;
+    --bg-panel: #ffffff;
+    --border-hairline: #c9ced6;
+    --ink-primary: #0b0f14;
+    --ink-muted: #4a5361;
+    --accent: #0b0f14;
+    --hud-top: 0rem;
+    --hud-bottom: 0rem;
+    --hud-left: 0rem;
+    color-scheme: light;
+  }
+}
