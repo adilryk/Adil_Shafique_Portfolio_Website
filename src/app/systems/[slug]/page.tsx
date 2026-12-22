@@ -26,10 +26,10 @@ export default async function SystemPage({ params }: SystemPageProps) {
   const next = getNextSystem(system.slug);
 
   return (
-    <article className="page-gutter pt-16 md:pt-24">
+    // Keyed, so going from one project to the next starts from fresh elements.
+    <article key={system.slug} className="over-field page-gutter pt-16 md:pt-24">
       <header>
         <p className="telemetry flex flex-wrap gap-x-6 text-muted">
-          <span>{system.id}</span>
           <span>{system.kind}</span>
           <span>{system.period}</span>
         </p>
@@ -43,11 +43,15 @@ export default async function SystemPage({ params }: SystemPageProps) {
           Results
         </h2>
         {system.metrics.length > 0 && (
-          <dl className="mt-8 flex flex-wrap gap-x-16 gap-y-8">
+          <dl className="mt-8 flex flex-wrap items-end gap-x-16 gap-y-8">
             {system.metrics.map((metric) => (
               <div key={metric.label} className="flex flex-col-reverse">
-                <dt className="mt-2 text-muted">{metric.label}</dt>
-                <dd className="font-display text-5xl leading-none tracking-[-0.03em] tabular-nums md:text-6xl">
+                <dt className="mt-2 text-ink/80">{metric.label}</dt>
+                <dd
+                  className={`font-display leading-none tracking-[-0.03em] tabular-nums ${
+                    metric.value.length > 8 ? "text-4xl md:text-5xl" : "text-5xl md:text-6xl"
+                  }`}
+                >
                   {metric.value}
                 </dd>
               </div>
@@ -70,7 +74,7 @@ export default async function SystemPage({ params }: SystemPageProps) {
         </h2>
         <div className="mt-10 grid gap-x-16 gap-y-10 lg:grid-cols-2">
           {system.sections.map((section) => (
-            <div key={section.title}>
+            <div key={section.title} data-reveal-item="">
               <h3 className="text-xl tracking-[-0.02em]">{section.title}</h3>
               <p className="mt-3 max-w-[60ch] text-ink/80">{section.body}</p>
             </div>
@@ -93,7 +97,7 @@ export default async function SystemPage({ params }: SystemPageProps) {
         aria-label="More projects"
         className="mt-20 flex flex-wrap items-baseline-last justify-between gap-6 border-t border-hairline pt-8 print:hidden"
       >
-        <Link href={`/systems/${next.slug}`} className="group">
+        <Link href={`/systems/${next.slug}`} className="press group">
           <span className="block text-muted">Next project</span>
           <span className="mt-1 block font-display text-2xl tracking-[-0.03em] group-hover:text-accent md:text-3xl">
             {next.name}

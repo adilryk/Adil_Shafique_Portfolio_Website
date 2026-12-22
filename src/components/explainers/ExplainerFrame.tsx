@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { System } from "@/data/systems";
+import { useStageAccent } from "./useStageAccent";
 import type { Player } from "./useStepPlayer";
 
 export interface ExplainerProps {
@@ -43,6 +44,7 @@ export function ExplainerFrame({
   children,
 }: ExplainerFrameProps) {
   const { containerRef, step, isPlaying, toggle, goTo } = player;
+  useStageAccent(containerRef, step);
   const { flow } = system;
   const current = flow[step];
   const playLabel = isPlaying ? "Pause" : step === 0 ? "Play" : step >= maxStep ? "Replay" : "Resume";
@@ -52,84 +54,87 @@ export function ExplainerFrame({
       ref={containerRef}
       aria-label={`${system.name} walkthrough`}
       data-explainer={system.slug}
-      className="border border-hairline bg-void"
+      data-glow=""
+      className="glow-card"
     >
-      <div className="border-b border-hairline px-5 pt-4 pb-5 md:px-8">
-        <ol
-          className="grid"
-          style={{ gridTemplateColumns: `repeat(${flow.length}, minmax(0, 1fr))` }}
-        >
-          {flow.map((entry, index) => (
-            <li key={entry.name} className="relative">
-              {index < flow.length - 1 && (
-                <span aria-hidden="true" className="absolute top-[21px] left-0 h-px w-full bg-white/15">
-                  <span
-                    className={`block size-full origin-left bg-accent transition-transform duration-500 ease-out ${
-                      index < step ? "scale-x-100" : "scale-x-0"
-                    }`}
-                  />
-                </span>
-              )}
-              <button
-                type="button"
-                disabled={index > maxStep}
-                aria-current={index === step ? "step" : undefined}
-                onClick={() => goTo(index)}
-                className="group block w-full pr-4 text-left"
-              >
-                <span aria-hidden="true" className="flex h-11 items-center">
-                  <span
-                    className={`relative size-3 origin-left transition-transform duration-300 ${
-                      index <= step ? "bg-accent" : "border border-muted bg-void"
-                    } ${index === step ? "scale-150" : ""}`}
-                  />
-                </span>
-                <span
-                  className={`font-display font-medium tracking-[-0.02em] max-lg:sr-only ${
-                    index === step ? "text-ink" : "text-ink/70 group-enabled:group-hover:text-ink"
-                  }`}
+      <div className="glow-card-face glow-card-clear">
+        <div className="border-b border-hairline px-5 pt-4 pb-5 md:px-8">
+          <ol
+            className="grid"
+            style={{ gridTemplateColumns: `repeat(${flow.length}, minmax(0, 1fr))` }}
+          >
+            {flow.map((entry, index) => (
+              <li key={entry.name} className="relative">
+                {index < flow.length - 1 && (
+                  <span aria-hidden="true" className="absolute top-[21px] left-0 h-px w-full bg-white/15">
+                    <span
+                      className={`block size-full origin-left bg-accent transition-transform duration-500 ease-out ${
+                        index < step ? "scale-x-100" : "scale-x-0"
+                      }`}
+                    />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  disabled={index > maxStep}
+                  aria-current={index === step ? "step" : undefined}
+                  onClick={() => goTo(index)}
+                  className="group block w-full pr-4 text-left"
                 >
-                  {entry.name}
-                </span>
-                <span className="mt-1 block text-sm text-muted max-lg:sr-only">{entry.detail}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <p aria-live={isPlaying ? "off" : "polite"} className="mt-1 lg:sr-only">
-          <span className="sr-only">
-            Step {step + 1} of {flow.length}:{" "}
-          </span>
-          <span className="font-display font-medium">{current.name}</span>
-          <span className="block text-sm text-muted">{current.detail}</span>
-        </p>
-      </div>
-
-      <div className="p-5 md:p-8">{children}</div>
-
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-hairline px-5 py-4 md:px-8">
-        <div className="flex gap-2">
-          <button type="button" onClick={toggle} className={`${controlClass} min-w-24`}>
-            {playLabel}
-          </button>
-          <button
-            type="button"
-            disabled={step === 0}
-            onClick={() => goTo(step - 1)}
-            className={controlClass}
-          >
-            Back
-          </button>
-          <button
-            type="button"
-            disabled={step >= maxStep}
-            onClick={() => goTo(step + 1)}
-            className={controlClass}
-          >
-            Next
-          </button>
+                  <span aria-hidden="true" className="flex h-11 items-center">
+                    <span
+                      className={`relative size-3 origin-left transition-transform duration-300 ${
+                        index <= step ? "bg-accent" : "border border-muted bg-void"
+                      } ${index === step ? "scale-150" : ""}`}
+                    />
+                  </span>
+                  <span
+                    className={`font-display font-medium tracking-[-0.02em] max-lg:sr-only ${
+                      index === step ? "text-ink" : "text-ink/70 group-enabled:group-hover:text-ink"
+                    }`}
+                  >
+                    {entry.name}
+                  </span>
+                  <span className="mt-1 block text-sm text-muted max-lg:sr-only">{entry.detail}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p aria-live={isPlaying ? "off" : "polite"} className="mt-1 lg:sr-only">
+            <span className="sr-only">
+              Step {step + 1} of {flow.length}:{" "}
+            </span>
+            <span className="font-display font-medium">{current.name}</span>
+            <span className="block text-sm text-muted">{current.detail}</span>
+          </p>
         </div>
-        <p className="max-w-[60ch] text-sm text-muted">{note}</p>
+
+        <div className="p-5 md:p-8">{children}</div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-hairline px-5 py-4 md:px-8">
+          <div className="flex gap-2">
+            <button type="button" onClick={toggle} className={`${controlClass} min-w-24`}>
+              {playLabel}
+            </button>
+            <button
+              type="button"
+              disabled={step === 0}
+              onClick={() => goTo(step - 1)}
+              className={controlClass}
+            >
+              Back
+            </button>
+            <button
+              type="button"
+              disabled={step >= maxStep}
+              onClick={() => goTo(step + 1)}
+              className={controlClass}
+            >
+              Next
+            </button>
+          </div>
+          <p className="max-w-[60ch] text-sm text-muted">{note}</p>
+        </div>
       </div>
     </section>
   );

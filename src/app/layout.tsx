@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
+import { SiteStage } from "@/components/canvas/SiteStage";
 import { HudFrame } from "@/components/hud/HudFrame";
+import { PointerEffects } from "@/components/motion/PointerEffects";
+import { RouteMotion } from "@/components/motion/RouteMotion";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { themeInitScript } from "@/components/providers/theme";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
@@ -66,16 +69,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <a
             href="#main"
-            className="fixed top-2 left-2 z-50 -translate-y-20 bg-accent px-4 py-2 font-medium text-void focus:translate-y-0"
+            className="fixed top-2 left-2 z-50 flex min-h-11 -translate-y-20 items-center bg-accent px-4 font-medium text-void focus:translate-y-0"
           >
             Skip to content
           </a>
+          <SiteStage />
+          <PointerEffects />
           <HudFrame />
           <SmoothScrollProvider>
             <div className="pt-(--hud-top) pb-(--hud-bottom) pl-(--hud-left)">
-              <main id="main" tabIndex={-1} className="outline-none">
-                {children}
-              </main>
+              <RouteMotion>{children}</RouteMotion>
               <SiteFooter />
             </div>
           </SmoothScrollProvider>

@@ -11,7 +11,7 @@ import {
   skillGroups,
   socialLinks,
 } from "@/data/profile";
-import { systems, type System } from "@/data/systems";
+import { formatMetric, systems, type System } from "@/data/systems";
 
 export interface OutputLine {
   readonly text: string;
@@ -54,7 +54,9 @@ const pageNames = routes.map((route) => route.label.toLowerCase());
 function findSystem(argument: string): System | undefined {
   const query = argument.toLowerCase();
   if (query === "") return undefined;
-  if (/^\d+$/.test(query)) return systems[Number(query) - 1];
+  if (/^\d+$/.test(query)) {
+    return systems.find((system) => Number(system.id.slice(-2)) === Number(query));
+  }
   return (
     systems.find((system) => system.id.toLowerCase() === query || system.slug === query) ??
     systems.find((system) => system.name.toLowerCase().includes(query))
@@ -68,7 +70,7 @@ const saveCv = (): CommandResult => ({
 
 function describeMetrics(system: System): string {
   return system.metrics.length > 0
-    ? system.metrics.map((metric) => `${metric.value} ${metric.label}`).join(", ")
+    ? system.metrics.map(formatMetric).join(", ")
     : "no benchmark figures claimed";
 }
 

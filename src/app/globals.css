@@ -1,17 +1,38 @@
 @import "tailwindcss";
 
-/* Room to scroll beside a pinned stage. Keep in step with PipelineShowcase. */
-@custom-variant pinned {
-  @media screen and (min-width: 48rem) and (pointer: fine) {
-    html[data-motion="full"] & {
-      @slot;
-    }
-  }
+/*
+ * Set by PointerEffects while the pointer is over a card. Not inherited, so a
+ * frame of movement restyles the card and not everything inside it.
+ */
+@property --mouse-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --mouse-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --tilt-x {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --tilt-y {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }
 
 :root {
   --bg-void: #05070a;
   --bg-panel: rgba(12, 16, 23, 0.84);
+  /* The face of a card, dark enough to keep the glow behind it to a hint. */
+  --bg-card: rgba(8, 11, 16, 0.93);
   --border-hairline: rgba(255, 255, 255, 0.08);
   --ink-primary: #eaecef;
   --ink-muted: #7d8899;
@@ -65,8 +86,8 @@ html[data-accent="amber"] {
     overflow: hidden;
   }
 
+  /* No background here. It would cover the particle field, which sits behind the page. */
   body {
-    background: var(--bg-void);
     color: var(--ink-primary);
     font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
     line-height: 1.65;
@@ -104,9 +125,143 @@ html[data-accent="amber"] {
     color: var(--bg-void);
   }
 
+  button {
+    transition: scale 150ms var(--ease-crisp);
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }
+
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  /*
+   * The first heading a visitor sees, wiped in by CSS so it does not wait for
+   * JavaScript. RouteMotion reveals every later heading line by line.
+   */
+  html[data-motion="full"]:not([data-navigated]) main h1 {
+    animation: heading-wipe 620ms var(--ease-crisp) both;
+  }
+}
+
+@keyframes heading-wipe {
+  from {
+    clip-path: inset(-10% -10% 85% -10%);
+    transform: translateY(0.3em);
+  }
+  to {
+    clip-path: inset(-10% -10% -20% -10%);
+    transform: none;
+  }
+}
+
+@keyframes card-sweep {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(223%);
+  }
+}
+
+/* Gives when pressed. Important, because GSAP writes its own inline scale while a button follows the pointer. */
+@utility press {
+  text-shadow: none;
+  transition: scale 150ms var(--ease-crisp);
+
+  &:active {
+    scale: 0.97 !important;
+  }
+}
+
+/* A text link on a phone, made tall enough for a thumb. */
+@utility tap-target {
+  @media (max-width: 47.99rem) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+
+/*
+ * A panel whose hairline lights up around the pointer. A soft disc of accent
+ * color follows the pointer behind the face, which covers all of it but the 1px
+ * edge. Only transforms and opacity change, so nothing is painted again.
+ */
+@utility glow-card {
+  display: flow-root;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--border-hairline);
+  text-shadow: none;
+  transition: scale 150ms var(--ease-crisp);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -16rem;
+    left: -16rem;
+    width: 32rem;
+    height: 32rem;
+    pointer-events: none;
+    background: radial-gradient(closest-side, var(--accent), transparent);
+    opacity: 0;
+    transform: translate3d(var(--mouse-x), var(--mouse-y), 0);
+    transition: opacity 260ms var(--ease-crisp);
+    --mouse-x: inherit;
+    --mouse-y: inherit;
+  }
+
+  /* One pass of scanlines when the pointer arrives. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 5;
+    width: 45%;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(transparent 0 2px, rgb(255 255 255 / 0.05) 2px 3px),
+      linear-gradient(90deg, transparent, rgb(255 255 255 / 0.07), transparent);
+    opacity: 0;
+  }
+
+  &[data-active] {
+    transform: perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  }
+
+  &[data-active]::before {
+    opacity: 1;
+  }
+
+  &[data-active]::after {
+    animation: card-sweep 750ms var(--ease-crisp);
+  }
+
+  &:has(> .glow-card-face :focus-visible) {
+    background: var(--accent);
+  }
+
+  &:has(a:active) {
+    scale: 0.99;
+  }
+}
+
+@utility glow-card-face {
+  position: relative;
+  margin: 1px;
+  height: calc(100% - 2px);
+  background: var(--bg-card);
+}
+
+/* Lets the particle field show through, so an explainer looks like part of it. */
+@utility glow-card-clear {
+  background: color-mix(in srgb, var(--bg-void) 86%, transparent);
 }
 
 /* Readouts, spec values and indices. */
@@ -162,10 +317,25 @@ html[data-accent="amber"] {
   mask-image: radial-gradient(closest-side, #000 25%, transparent);
 }
 
+/* Shown only once it is certain that the particle field will not appear. */
+.static-grid {
+  visibility: hidden;
+}
+
+html[data-motion="reduced"] .static-grid,
+[data-render-tier="static"] > .static-grid {
+  visibility: visible;
+}
+
 @utility lab-slider {
   appearance: none;
   width: 100%;
   height: 1.75rem;
+
+  @media (max-width: 47.99rem) {
+    height: 2.75rem;
+  }
+
   background: linear-gradient(var(--ink-muted), var(--ink-muted)) center / 100% 1px no-repeat;
   cursor: ew-resize;
 
@@ -273,10 +443,24 @@ html[data-motion="reduced"] *::after {
 }
 
 @media print {
+  /* Whatever has not scrolled into view yet still has to reach the paper. */
+  [data-reveal-item],
+  main :is(h1, h2) * {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .glow-card {
+    overflow: visible;
+    background: none;
+  }
+
   :root,
   html[data-accent] {
     --bg-void: #ffffff;
     --bg-panel: #ffffff;
+    --bg-card: #ffffff;
     --border-hairline: #c9ced6;
     --ink-primary: #0b0f14;
     --ink-muted: #4a5361;

@@ -18,6 +18,7 @@ export function HudDrawer({ onSearch }: { onSearch: () => void }) {
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialogRef.current?.showModal()}
+        data-scramble=""
         className="telemetry flex min-h-11 items-center border border-hairline px-3 text-ink md:hidden"
       >
         Menu

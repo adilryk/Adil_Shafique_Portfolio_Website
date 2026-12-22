@@ -112,8 +112,13 @@ function EncryptionBadge() {
 }
 
 export function SocialCopilotExplainer({ system }: ExplainerProps) {
-  // Playback stops at the review. Only a person can move past it.
-  const player = useStepPlayer({ stepCount: system.flow.length, stopAt: REVIEW_STEP });
+  // Opens on a finished draft that waits for approval, since that is the point of
+  // the project. Only a person can move past the review.
+  const player = useStepPlayer({
+    stepCount: system.flow.length,
+    stopAt: REVIEW_STEP,
+    startAt: REVIEW_STEP,
+  });
   const { step, goTo } = player;
   const [tone, setTone] = useState(TONES[0]);
   const [isApproved, setIsApproved] = useState(false);

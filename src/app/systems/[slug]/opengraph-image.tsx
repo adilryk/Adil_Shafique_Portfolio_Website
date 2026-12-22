@@ -17,6 +17,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const system = getSystem((await params).slug);
   if (!system) notFound();
   const [headline] = system.metrics;
+  /** Words are too wide to share a line with their label at the size of a figure. */
+  const isPhrase = (headline?.value.length ?? 0) > 8;
 
   return renderShareCard({
     topLeft: system.id,
@@ -37,12 +39,27 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
         {/* A project with no measured result says what it is instead. */}
         {headline ? (
-          <div style={{ display: "flex", alignItems: "flex-end", marginTop: 28 }}>
-            <div style={{ fontSize: 84, letterSpacing: "-0.03em", lineHeight: 1, color: COLOR.accent }}>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: isPhrase ? "column" : "row",
+              alignItems: isPhrase ? "flex-start" : "flex-end",
+              marginTop: 28,
+            }}
+          >
+            <div style={{ fontSize: isPhrase ? 60 : 84, letterSpacing: "-0.03em", lineHeight: 1, color: COLOR.accent }}>
               {headline.value}
             </div>
             {/* Satori lines up boxes, not baselines. The margin makes up the difference. */}
-            <div style={{ marginLeft: 24, marginBottom: 8, fontSize: 34, lineHeight: 1 }}>
+            <div
+              style={{
+                marginTop: isPhrase ? 18 : 0,
+                marginLeft: isPhrase ? 0 : 24,
+                marginBottom: isPhrase ? 0 : 8,
+                fontSize: 34,
+                lineHeight: 1,
+              }}
+            >
               {headline.label}
             </div>
           </div>

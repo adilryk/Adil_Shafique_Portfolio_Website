@@ -14,6 +14,8 @@ export type SystemSlug =
 export interface Metric {
   readonly value: string;
   readonly label: string;
+  /** Goes between the two when they share a line. A space unless set. */
+  readonly separator?: string;
 }
 
 export interface FlowStep {
@@ -38,6 +40,8 @@ export interface System {
   readonly coreStack: readonly string[];
   /** Measured or counted figures only. Empty when nothing is claimed. */
   readonly metrics: readonly Metric[];
+  /** Leads the project's card in place of the first metric. */
+  readonly highlight?: Metric;
   /** What the figures do and do not show. */
   readonly evidence: string;
   readonly sections: readonly CaseSection[];
@@ -46,73 +50,31 @@ export interface System {
   /** Shown as private, available on request, while it is empty. */
   readonly repoUrl: ExternalUrl;
   readonly demoUrl: ExternalUrl;
-  /** The published model or adapter on Hugging Face. */
+  /** The public model or adapter on Hugging Face. */
   readonly hfUrl: ExternalUrl;
+  /** What Hugging Face holds. Shown as private while hfUrl is empty. */
+  readonly hfItem?: string;
   readonly stage: StageState;
 }
 
 export interface PipelineStage {
   readonly state: StageState;
   readonly name: string;
+  /** What the particle shape looks like, in plain words. */
+  readonly shape: string;
   readonly summary: string;
   readonly body: string;
   readonly tools: readonly string[];
 }
 
+/**
+ * The price predictor's adapter. Paste its address here once the repository is
+ * public: the link appears, and the wording below changes to match.
+ */
+const ADAPTER_URL: ExternalUrl = null;
+
+/** Strongest evidence first. Every list on the site follows this order. */
 export const systems: readonly System[] = [
-  {
-    id: "SYS-01",
-    slug: "travel-buddy",
-    name: "Travel Buddy App",
-    kind: "Final-year project",
-    period: "2026–2027",
-    summary:
-      "An AI-powered social travel platform for Pakistan, with a chatbot that answers from retrieved places and a trip planner that follows fixed rules.",
-    stack: [
-      "Flutter",
-      "Django REST Framework",
-      "PostgreSQL",
-      "Channels/Redis",
-      "Celery",
-      "Firebase Push",
-      "React/TS Admin Portal",
-      "Sentence-BERT",
-      "OpenAI-compatible LLM API",
-    ],
-    coreStack: ["Flutter", "Django REST Framework", "PostgreSQL", "Sentence-BERT"],
-    metrics: [],
-    evidence:
-      "This is a final-year project, and no benchmark figures are claimed for it here.",
-    sections: [
-      {
-        title: "The chatbot retrieves before it answers",
-        body: "Sentence-BERT turns a traveler's question into an embedding and finds the closest matches. The language model then writes its answer from that retrieved context.",
-      },
-      {
-        title: "The trip planner is deterministic",
-        body: "Itineraries come from a rule-based engine running over a curated dataset of places in Pakistan. The same request produces the same plan, so the language model is never asked to invent a route.",
-      },
-      {
-        title: "Travelers talk in real time",
-        body: "Chat runs over WebSockets with Django Channels and Redis. Communities sit alongside it, Celery handles XP and badges in the background, and Firebase delivers push notifications.",
-      },
-      {
-        title: "Accounts and moderation are part of the product",
-        body: "People sign in with JWT-backed accounts, Google or Facebook. Moderators work from a separate portal built in React and TypeScript.",
-      },
-    ],
-    flow: [
-      { name: "Question", detail: "A traveler asks in the Flutter app" },
-      { name: "Embedding search", detail: "Sentence-BERT finds the closest matches" },
-      { name: "Places dataset", detail: "Curated records for Pakistan" },
-      { name: "Trip planner", detail: "Fixed rules build the itinerary" },
-      { name: "Flutter app", detail: "The plan appears on the phone" },
-    ],
-    repoUrl: null,
-    demoUrl: null,
-    hfUrl: null,
-    stage: "LATTICE",
-  },
   {
     id: "SYS-02",
     slug: "codeanatomy",
@@ -197,8 +159,10 @@ export const systems: readonly System[] = [
         body: "Training used 20,000 product descriptions, with runs tracked in Weights & Biases. The error was then measured on 200 separate items.",
       },
       {
-        title: "The adapter is published",
-        body: "The trained adapter is on Hugging Face Hub, separate from the base model it extends.",
+        title: ADAPTER_URL ? "The adapter is public" : "The adapter is saved, but private for now",
+        body: ADAPTER_URL
+          ? "The trained adapter is on Hugging Face Hub, separate from the base model it extends."
+          : "The trained adapter is stored on Hugging Face Hub, separate from the base model it extends. The repository is private at the moment, so there is no public download.",
       },
     ],
     flow: [
@@ -206,12 +170,67 @@ export const systems: readonly System[] = [
       { name: "4-bit base model", detail: "Llama 3.2 3B, quantized and frozen" },
       { name: "LoRA adapter", detail: "The only weights that train" },
       { name: "Held-out test", detail: "200 items, $67.07 average error" },
-      { name: "Hugging Face Hub", detail: "The adapter is published" },
+      { name: "Hugging Face Hub", detail: ADAPTER_URL ? "The adapter is public" : "The adapter is stored privately" },
     ],
     repoUrl: "https://github.com/adilryk/Price_Prediction_Llama_3_2_3B_QLora_FineTuned",
     demoUrl: null,
-    hfUrl: null,
+    hfUrl: ADAPTER_URL,
+    hfItem: "Adapter",
     stage: "CORE",
+  },
+  {
+    id: "SYS-01",
+    slug: "travel-buddy",
+    name: "Travel Buddy App",
+    kind: "Final-year project",
+    period: "2026–2027",
+    summary:
+      "An AI-powered social travel platform for Pakistan, with a chatbot that answers from retrieved places and a trip planner that follows fixed rules.",
+    stack: [
+      "Flutter",
+      "Django REST Framework",
+      "PostgreSQL",
+      "Channels/Redis",
+      "Celery",
+      "Firebase Push",
+      "React/TS Admin Portal",
+      "Sentence-BERT",
+      "OpenAI-compatible LLM API",
+    ],
+    coreStack: ["Flutter", "Django REST Framework", "PostgreSQL", "Sentence-BERT"],
+    metrics: [],
+    highlight: { value: "Full-stack AI app", label: "phone app, API, live chat and admin portal" },
+    evidence:
+      "This is a final-year project, and no benchmark figures are claimed for it here.",
+    sections: [
+      {
+        title: "The chatbot retrieves before it answers",
+        body: "Sentence-BERT turns a traveler's question into an embedding and finds the closest matches. The language model then writes its answer from that retrieved context.",
+      },
+      {
+        title: "The trip planner is deterministic",
+        body: "Itineraries come from a rule-based engine running over a curated dataset of places in Pakistan. The same request produces the same plan, so the language model is never asked to invent a route.",
+      },
+      {
+        title: "Travelers talk in real time",
+        body: "Chat runs over WebSockets with Django Channels and Redis. Communities sit alongside it, Celery handles XP and badges in the background, and Firebase delivers push notifications.",
+      },
+      {
+        title: "Accounts and moderation are part of the product",
+        body: "People sign in with JWT-backed accounts, Google or Facebook. Moderators work from a separate portal built in React and TypeScript.",
+      },
+    ],
+    flow: [
+      { name: "Question", detail: "A traveler asks in the Flutter app" },
+      { name: "Embedding search", detail: "Sentence-BERT finds the closest matches" },
+      { name: "Places dataset", detail: "Curated records for Pakistan" },
+      { name: "Trip planner", detail: "Fixed rules build the itinerary" },
+      { name: "Flutter app", detail: "The plan appears on the phone" },
+    ],
+    repoUrl: null,
+    demoUrl: null,
+    hfUrl: null,
+    stage: "LATTICE",
   },
   {
     id: "SYS-04",
@@ -228,9 +247,12 @@ export const systems: readonly System[] = [
       "Google Sheets/CSV Export",
     ],
     coreStack: ["TypeScript", "Chrome Extensions API", "Web Crypto", "Google Sheets/CSV Export"],
-    metrics: [{ value: "8", label: "customizable comment and reply tones" }],
+    metrics: [
+      { value: "Human-in-the-loop", label: "nothing posts without approval", separator: ": " },
+      { value: "8", label: "customizable comment and reply tones" },
+    ],
     evidence:
-      "Eight is a count of the tones you can choose and customize. It is a feature count, not a quality score.",
+      "The approval step and the eight tones are how the extension is built. Neither is a quality score for the replies it writes.",
     sections: [
       {
         title: "You choose the tone",
@@ -267,6 +289,7 @@ export const pipelineStages: readonly PipelineStage[] = [
   {
     state: "LATTICE",
     name: "Retrieve",
+    shape: "ordered grid",
     summary: "Find the right facts first.",
     body: "Text becomes embeddings, and a question is matched to its nearest neighbors. The model then answers from what was found instead of from memory.",
     tools: ["Sentence-BERT", "RAG (AI Search)", "PostgreSQL"],
@@ -274,6 +297,7 @@ export const pipelineStages: readonly PipelineStage[] = [
   {
     state: "CLUSTERS",
     name: "Orchestrate and verify",
+    shape: "linked groups",
     summary: "Give each step one job, then check the result.",
     body: "A graph of small steps handles the work, and one of those steps exists only to test the others. An answer that cites a source line has that line checked.",
     tools: ["LangGraph", "FastAPI", "Citation Verification Harness"],
@@ -281,11 +305,17 @@ export const pipelineStages: readonly PipelineStage[] = [
   {
     state: "CORE",
     name: "Fine-tune and deploy",
+    shape: "dense sphere",
     summary: "Specialize the model and put it in someone's hands.",
     body: "When prompting is not enough, a small adapter teaches a quantized model one task, and a held-out test set shows how well it learned. The last step is a product with a person in control.",
     tools: ["PEFT", "TRL", "4-bit QLoRA", "Weights & Biases", "Chrome Extensions API"],
   },
 ];
+
+/** One result as running text, such as "100% source-line citation accuracy". */
+export function formatMetric({ value, label, separator = " " }: Metric): string {
+  return `${value}${separator}${label}`;
+}
 
 export function getSystem(slug: string): System | undefined {
   return systems.find((system) => system.slug === slug);

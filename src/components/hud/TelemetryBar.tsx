@@ -5,20 +5,12 @@ import { AccentSwitch, MotionToggle } from "./DisplayControls";
 
 const TICKS = Array.from({ length: 21 }, (_, index) => index);
 
-const pad = (value: number) => String(Math.round(value)).padStart(4, "0");
-
-interface Viewport {
-  readonly scrollY: number;
-  /** How far down the page, 0 to 1. */
-  readonly depth: number;
-}
-
 /**
- * Calls `write` at most once per frame while the page scrolls or resizes. It
- * measures in the event handlers, where layout is still clean, so a frame only
- * ever writes. Phones don't show these readouts, so nothing runs there.
+ * Reports how far down the page the screen is, from 0 to 1, at most once per
+ * frame. It measures in the event handlers, where layout is still clean, so a
+ * frame only ever writes. Phones don't show the ruler, so nothing runs there.
  */
-function onViewportChange(write: (viewport: Viewport) => void): () => void {
+function onDepthChange(write: (depth: number) => void): () => void {
   const isShown = window.matchMedia("(min-width: 48rem)");
   let frame = 0;
   let scrollY = 0;
@@ -30,7 +22,7 @@ function onViewportChange(write: (viewport: Viewport) => void): () => void {
     if (frame !== 0) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
-      write({ scrollY, depth: range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0 });
+      write(range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0);
     });
   };
   const onResize = () => {
@@ -58,7 +50,7 @@ export function DepthRuler() {
 
   useEffect(
     () =>
-      onViewportChange(({ depth }) => {
+      onDepthChange((depth) => {
         if (markerRef.current) {
           markerRef.current.style.transform = `translateY(${depth * 100}%)`;
         }
@@ -96,56 +88,10 @@ export function DepthRuler() {
   );
 }
 
-function CursorReadout() {
-  const xRef = useRef<HTMLSpanElement>(null);
-  const yRef = useRef<HTMLSpanElement>(null);
-  const zRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    let frame = 0;
-    let x = 0;
-    let y = 0;
-    const onMove = (event: PointerEvent) => {
-      x = event.clientX;
-      y = event.clientY;
-      if (frame !== 0) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        if (xRef.current) xRef.current.textContent = pad(x);
-        if (yRef.current) yRef.current.textContent = pad(y);
-      });
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    const stopWatching = onViewportChange(({ scrollY }) => {
-      if (zRef.current) zRef.current.textContent = pad(scrollY);
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
-      stopWatching();
-    };
-  }, []);
-
-  return (
-    <p aria-hidden="true" className="telemetry flex gap-4 text-muted tabular-nums">
-      <span>
-        X <span ref={xRef}>0000</span>
-      </span>
-      <span>
-        Y <span ref={yRef}>0000</span>
-      </span>
-      <span>
-        Z <span ref={zRef}>0000</span>
-      </span>
-    </p>
-  );
-}
-
-/** Bottom edge: cursor position, accent color and motion preference. */
+/** Bottom edge: accent color and motion preference. */
 export function TelemetryBar() {
   return (
     <div className="pointer-events-auto absolute inset-x-0 bottom-0 hidden h-(--hud-bottom) items-center justify-end gap-6 border-t border-hairline bg-void px-4 md:flex">
-      <CursorReadout />
       <AccentSwitch buttonClassName="size-7" />
       <MotionToggle className="h-7" />
     </div>

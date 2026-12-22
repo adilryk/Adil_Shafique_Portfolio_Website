@@ -60,13 +60,14 @@ export function QLoRAExplainer({ system }: ExplainerProps) {
 
   const weightsRef = useRef<SVGGElement>(null);
   const adapterRef = useRef<SVGGElement>(null);
-  const curveCoverRef = useRef<SVGRectElement>(null);
+  const curveWindowRef = useRef<SVGRectElement>(null);
   const curveMarkerRef = useRef<SVGCircleElement>(null);
   const testRef = useRef<SVGGElement>(null);
   const trainedRef = useRef<HTMLSpanElement>(null);
   const testedRef = useRef<HTMLSpanElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const sliderId = useId();
+  const curveClipId = useId();
 
   const formatCount = useMemo(() => new Intl.NumberFormat("en-US").format, []);
 
@@ -84,7 +85,7 @@ export function QLoRAExplainer({ system }: ExplainerProps) {
         const opacity = UNTRAINED_OPACITY + (ADAPTER_TARGETS[index] - UNTRAINED_OPACITY) * training;
         cell.setAttribute("opacity", opacity.toFixed(3));
       });
-      curveCoverRef.current?.setAttribute("transform", `translate(${curveX(training)} 0)`);
+      curveWindowRef.current?.setAttribute("width", curveX(training).toFixed(1));
       curveMarkerRef.current?.setAttribute(
         "transform",
         `translate(${curveX(training)} ${curveY(training)})`,
@@ -225,14 +226,13 @@ export function QLoRAExplainer({ system }: ExplainerProps) {
             className="mt-4 w-full"
           >
             <path d={`M4 4V${PLOT_HEIGHT - 6}H${PLOT_WIDTH}`} className="fill-none stroke-white/25" />
-            <path d={CURVE_PATH} className="fill-none stroke-accent stroke-2" />
-            <rect
-              ref={curveCoverRef}
-              y="0"
-              width={PLOT_WIDTH}
-              height={PLOT_HEIGHT - 8}
-              transform={`translate(${curveX(0)} 0)`}
-              className="fill-void"
+            <clipPath id={curveClipId}>
+              <rect ref={curveWindowRef} width={curveX(0)} height={PLOT_HEIGHT} />
+            </clipPath>
+            <path
+              d={CURVE_PATH}
+              clipPath={`url(#${curveClipId})`}
+              className="fill-none stroke-accent stroke-2"
             />
             <circle
               ref={curveMarkerRef}
@@ -277,7 +277,9 @@ export function QLoRAExplainer({ system }: ExplainerProps) {
             </div>
           </div>
           <p className={`mt-5 text-sm ${reveal(step >= 4)}`}>
-            The adapter is published on Hugging Face Hub.
+            {system.hfUrl
+              ? "The adapter is public on Hugging Face Hub."
+              : "The adapter is stored on Hugging Face Hub, private for now."}
           </p>
         </div>
       </div>

@@ -4,14 +4,14 @@ import { ShaderLab } from "@/components/canvas/ShaderLab";
 import { pipelineStages, systems } from "@/data/systems";
 
 export const metadata: Metadata = {
-  title: "How it works",
+  title: "My approach",
   description:
     "How retrieval, agent orchestration and fine-tuning fit together across Adil Shafique's projects.",
 };
 
 export default function PipelinePage() {
   return (
-    <div className="page-gutter pt-16 md:pt-24">
+    <div className="over-field page-gutter pt-16 md:pt-24">
       <h1 className="max-w-[14ch] text-5xl md:text-7xl">From a question to a checked answer</h1>
       <p className="mt-6 max-w-[58ch] text-lg text-ink/80">
         Most of my work falls into three stages. Each one below links to the projects where I
@@ -31,7 +31,7 @@ export default function PipelinePage() {
             >
               <p className="telemetry text-muted">
                 <span aria-hidden="true">{String(index + 1).padStart(2, "0")} / </span>
-                {stage.state}
+                {stage.state}, {stage.shape}
               </p>
               <h2 className="mt-4 text-4xl md:text-5xl">{stage.name}</h2>
               <p className="mt-5 text-xl">{stage.summary}</p>

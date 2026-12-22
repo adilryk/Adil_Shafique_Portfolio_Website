@@ -26,6 +26,8 @@ interface StepPlayerOptions {
   readonly stepMs?: number;
   /** Playback ends here. Defaults to the last step. */
   readonly stopAt?: number;
+  /** Step shown before anything is played. It plays by itself only from the first. */
+  readonly startAt?: number;
 }
 
 export const prefersReducedMotion = () =>
@@ -78,14 +80,15 @@ export function useStepPlayer({
   stepCount,
   stepMs = 2400,
   stopAt = stepCount - 1,
+  startAt = 0,
 }: StepPlayerOptions): Player {
   const containerRef = useRef<HTMLElement>(null);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(startAt);
   const [isPlaying, setIsPlaying] = useState(false);
 
   const autoplay = useCallback(() => {
-    if (!prefersReducedMotion()) setIsPlaying(true);
-  }, []);
+    if (startAt === 0 && !prefersReducedMotion()) setIsPlaying(true);
+  }, [startAt]);
   const inView = useInView(containerRef, autoplay);
 
   useEffect(() => {

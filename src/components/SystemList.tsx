@@ -1,35 +1,31 @@
 import Link from "next/link";
 import { systems, type System } from "@/data/systems";
 
-interface SystemRowProps {
+interface ProjectCardProps {
   readonly system: System;
   /** Heading level for the project name. */
   readonly headingLevel: "h2" | "h3";
   readonly showStack?: boolean;
-  readonly isHidden?: boolean;
 }
 
-/** One project beside its results, so a claim is never far from its test. */
-export function SystemRow({
-  system,
-  headingLevel: Heading,
-  showStack = false,
-  isHidden = false,
-}: SystemRowProps) {
+/** Longer than this and the headline is words, which need a smaller size than figures. */
+const FIGURE_LENGTH = 8;
+
+/** One project above its result, so a claim is never far from its test. */
+function ProjectCard({ system, headingLevel: Heading, showStack = false }: ProjectCardProps) {
+  const headline = system.highlight ?? system.metrics[0];
+  const others = system.metrics.filter((metric) => metric !== headline);
+
   return (
-    <li
-      hidden={isHidden}
-      className="group relative grid gap-x-10 border-t border-hairline py-9 hover:border-accent md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-baseline md:py-12"
-    >
-      <p className="telemetry text-muted md:col-span-2">
-        {system.id} <span className="ml-3">{system.period}</span>
-      </p>
-      <div className="mt-3">
-        <Heading className="text-2xl md:text-3xl">
-          <Link
-            href={`/systems/${system.slug}`}
-            className="group-hover:text-accent after:absolute after:inset-0"
-          >
+    <article data-glow="" className="glow-card h-full">
+      <div className="glow-card-face flex flex-col p-6 md:p-8">
+        <p className="telemetry flex flex-wrap justify-between gap-x-6 text-muted">
+          <span>{system.kind}</span>
+          <span>{system.period}</span>
+        </p>
+        <Heading className="mt-5 text-2xl md:text-3xl">
+          {/* The link covers the whole card. */}
+          <Link href={`/systems/${system.slug}`} className="after:absolute after:inset-0 after:z-10">
             {system.name}
           </Link>
         </Heading>
@@ -39,35 +35,47 @@ export function SystemRow({
             {system.stack.join(", ")}
           </p>
         )}
-      </div>
-      {/* Shares a baseline with the name. The first figure is taller, so it may rise past it. */}
-      {system.metrics.length > 0 ? (
-        <dl className="mt-6 flex flex-col gap-3 md:-mt-2">
-          {system.metrics.map((metric, index) => (
-            <div key={metric.label} className="flex flex-col">
-              <dt className="order-last text-sm text-muted">{metric.label}</dt>
+        <dl className="mt-auto flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-8">
+          {headline && (
+            <div className="flex flex-col-reverse">
+              <dt className="mt-2 text-sm text-ink/80">{headline.label}</dt>
               <dd
-                className={`font-display tracking-[-0.03em] tabular-nums ${
-                  index === 0 ? "text-5xl leading-none" : "text-xl leading-tight"
+                className={`font-display leading-none tracking-[-0.03em] text-accent tabular-nums ${
+                  headline.value.length > FIGURE_LENGTH ? "text-3xl" : "text-5xl md:text-6xl"
                 }`}
               >
-                {metric.value}
+                {headline.value}
               </dd>
             </div>
-          ))}
+          )}
+          {others.length > 0 && (
+            <div className="flex gap-x-6">
+              {others.map((metric) => (
+                <div key={metric.label} className="flex max-w-[16ch] flex-col-reverse">
+                  <dt className="mt-1 text-sm leading-snug text-muted">{metric.label}</dt>
+                  <dd className="font-display text-xl leading-tight tracking-[-0.03em] tabular-nums">
+                    {metric.value}
+                  </dd>
+                </div>
+              ))}
+            </div>
+          )}
         </dl>
-      ) : (
-        <p className="mt-6 text-sm text-muted md:mt-0">{system.kind}, no benchmark claimed</p>
-      )}
-    </li>
+      </div>
+    </article>
   );
 }
 
-export function SystemList({ headingLevel }: Pick<SystemRowProps, "headingLevel">) {
+export function SystemList({
+  headingLevel,
+  showStack,
+}: Pick<ProjectCardProps, "headingLevel" | "showStack">) {
   return (
-    <ul className="border-b border-hairline">
+    <ul className="grid gap-4 md:gap-5 lg:grid-cols-2">
       {systems.map((system) => (
-        <SystemRow key={system.id} system={system} headingLevel={headingLevel} />
+        <li key={system.id} data-reveal-item="">
+          <ProjectCard system={system} headingLevel={headingLevel} showStack={showStack} />
+        </li>
       ))}
     </ul>
   );

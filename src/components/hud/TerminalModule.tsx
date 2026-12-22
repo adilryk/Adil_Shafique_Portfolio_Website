@@ -46,11 +46,11 @@ function Output({ line }: { line: OutputLine }) {
     return (
       <p>
         {isInternal ? (
-          <Link href={line.href} className="text-link">
+          <Link href={line.href} className="text-link tap-target">
             {line.text}
           </Link>
         ) : (
-          <a href={line.href} className="text-link">
+          <a href={line.href} className="text-link tap-target">
             {line.text}
           </a>
         )}
@@ -203,7 +203,7 @@ export function TerminalModule() {
           enterKeyHint="go"
           className="h-14 min-w-0 flex-1 bg-transparent px-3 text-base caret-accent outline-none"
         />
-        <button type="submit" className="telemetry h-14 px-5 text-muted hover:text-ink">
+        <button type="submit" data-scramble="" className="telemetry h-14 px-5 text-muted hover:text-ink">
           Run
         </button>
       </form>
@@ -214,6 +214,7 @@ export function TerminalModule() {
             key={command}
             type="button"
             onClick={() => submit(command)}
+            data-scramble=""
             className="min-h-11 px-3 font-mono text-sm text-muted hover:text-accent"
           >
             {command}

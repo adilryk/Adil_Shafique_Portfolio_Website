@@ -177,15 +177,25 @@ export function CodeAnatomyExplainer({ system }: ExplainerProps) {
                   : passes
                     ? "border-accent bg-white/8 text-ink"
                     : "border-[#FCA5A5] bg-white/8 text-ink";
+                // A blank line can never support an answer, so there is nothing to test.
+                if (code === "") {
+                  return (
+                    <li key={line} className="flex h-7 items-center border-l-2 border-transparent pl-3">
+                      <span className="w-5 text-right text-muted">{line}</span>
+                    </li>
+                  );
+                }
                 return (
                   <li key={line} className="w-max min-w-full">
                     <button
                       type="button"
-                      aria-label={`Test line ${line} as the citation: ${code.trim() || "blank line"}`}
+                      aria-label={`Test line ${line} as the citation: ${code.trim()}`}
                       onClick={() => tryLine(line)}
-                      className={`flex h-7 w-full items-center gap-4 border-l-2 pr-4 pl-3 text-left whitespace-pre -outline-offset-2 ${tone}`}
+                      className={`flex h-7 w-full max-md:h-11 items-center gap-4 border-l-2 pr-4 pl-3 text-left whitespace-pre -outline-offset-2 ${tone}`}
                     >
-                      <span className="w-5 text-right text-muted">{line}</span>
+                      <span className={`w-5 text-right ${isTested ? "text-ink/80" : "text-muted"}`}>
+                        {line}
+                      </span>
                       <span>{code}</span>
                     </button>
                   </li>

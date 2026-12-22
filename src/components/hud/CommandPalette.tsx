@@ -180,6 +180,7 @@ export function CommandPalette({ ref }: { ref?: Ref<CommandPaletteHandle> }) {
         onClick={toggle}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
+        data-scramble=""
         className="telemetry hidden min-h-8 items-center border border-hairline px-3 text-ink hover:border-accent md:flex"
       >
         Search

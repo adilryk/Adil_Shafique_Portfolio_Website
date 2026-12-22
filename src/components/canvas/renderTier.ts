@@ -3,15 +3,26 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "@/components/providers/ThemeProvider";
 
-/** "static" draws the CSS radial grid and never loads Three.js. */
-export type RenderTier = "static" | "mobile" | "desktop";
+/**
+ * "static" draws the CSS radial grid and never loads Three.js. "pending" lasts
+ * from the first paint until the browser has said whether it has a GPU.
+ */
+export type RenderTier = "pending" | "static" | "mobile" | "desktop";
 
 const MOBILE_QUERY = "(max-width: 47.99rem), (pointer: coarse)";
+
+/**
+ * What WebGPURenderer runs on. WebGL 2 is tried first on purpose. It opens in about
+ * 10ms, while opening WebGPU was measured to freeze the page for over 400ms as it
+ * loaded. The same TSL shaders run on both, and at the same frame rate.
+ */
+export type StageBackend = "WebGL 2" | "WebGPU";
 
 type GpuStatus = "unknown" | "available" | "missing";
 
 let gpuStatus: GpuStatus = "unknown";
 let probeStarted = false;
+let backend: StageBackend = "WebGL 2";
 const listeners = new Set<() => void>();
 
 function setGpuStatus(status: GpuStatus) {
@@ -40,28 +51,28 @@ async function hasWebGPU(): Promise<boolean> {
   }
 }
 
-function probeWhenIdle() {
+async function probe() {
   if (probeStarted) return;
   probeStarted = true;
-  const probe = async () => {
-    setGpuStatus((await hasWebGPU()) || hasWebGL2() ? "available" : "missing");
-  };
-  // Text and controls come first. Safari has no requestIdleCallback.
-  if (typeof window.requestIdleCallback === "function") {
-    window.requestIdleCallback(() => void probe(), { timeout: 1500 });
-  } else {
-    window.setTimeout(() => void probe(), 200);
+  if (hasWebGL2()) {
+    setGpuStatus("available");
+    return;
   }
+  backend = "WebGPU";
+  setGpuStatus((await hasWebGPU()) ? "available" : "missing");
 }
 
-/** Drops every stage to the static tier until the next full page load. */
+/** Only meaningful once the tier is "mobile" or "desktop". */
+export const getStageBackend = (): StageBackend => backend;
+
+/** Drops the stage to the static tier until the next full page load. */
 export function reportGpuFailure() {
   setGpuStatus("missing");
 }
 
 function subscribeGpu(listener: () => void) {
   listeners.add(listener);
-  probeWhenIdle();
+  void probe();
   return () => {
     listeners.delete(listener);
   };
@@ -95,6 +106,7 @@ export function useRenderTier(): RenderTier {
     () => false,
   );
 
-  if (motion === "reduced" || gpu !== "available") return "static";
+  if (motion === "reduced" || gpu === "missing") return "static";
+  if (gpu === "unknown") return "pending";
   return isMobile ? "mobile" : "desktop";
 }
