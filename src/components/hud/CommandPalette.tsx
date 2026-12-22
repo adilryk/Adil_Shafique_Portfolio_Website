@@ -9,7 +9,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
   type Ref,
 } from "react";
@@ -21,7 +20,7 @@ import { downloadCv } from "./downloadCv";
 
 interface Command {
   readonly id: string;
-  readonly group: "Pages" | "Systems" | "Contact" | "Display";
+  readonly group: "Pages" | "Projects" | "Contact" | "Display";
   readonly label: string;
   readonly hint: string;
   /** Extra words that should match but are not shown. */
@@ -32,9 +31,6 @@ interface Command {
 export interface CommandPaletteHandle {
   readonly toggle: () => void;
 }
-
-const noSubscription = () => () => {};
-const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 function matches(command: Command, query: string): boolean {
   const haystack =
@@ -53,12 +49,11 @@ export function CommandPalette({ ref }: { ref?: Ref<CommandPaletteHandle> }) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const baseId = useId();
-  const isApple = useSyncExternalStore(noSubscription, isApplePlatform, () => false);
 
   const commands = useMemo<readonly Command[]>(
     () => [
       ...routes.map<Command>((route) => ({
-        id: `page-${route.label}`,
+        id: `page-${route.href}`,
         group: "Pages",
         label: route.label,
         hint: route.description,
@@ -66,7 +61,7 @@ export function CommandPalette({ ref }: { ref?: Ref<CommandPaletteHandle> }) {
       })),
       ...systems.map<Command>((system) => ({
         id: system.id,
-        group: "Systems",
+        group: "Projects",
         label: system.name,
         hint: system.kind,
         keywords: `${system.id} ${system.stack.join(" ")}`,
@@ -185,11 +180,9 @@ export function CommandPalette({ ref }: { ref?: Ref<CommandPaletteHandle> }) {
         onClick={toggle}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        aria-label="Open menu and search"
-        // Fixed width: a Mac changes the label after loading, which must not move the nav.
-        className="telemetry hidden min-h-8 w-19 items-center justify-center border border-hairline text-ink hover:border-accent md:flex"
+        className="telemetry hidden min-h-8 items-center border border-hairline px-3 text-ink hover:border-accent md:flex"
       >
-        {isApple ? "CMD" : "CTRL"}+K
+        Search
       </button>
 
       <dialog

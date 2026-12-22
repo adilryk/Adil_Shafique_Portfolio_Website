@@ -90,17 +90,17 @@ export default async function SystemPage({ params }: SystemPageProps) {
       </section>
 
       <nav
-        aria-label="More systems"
+        aria-label="More projects"
         className="mt-20 flex flex-wrap items-baseline-last justify-between gap-6 border-t border-hairline pt-8 print:hidden"
       >
         <Link href={`/systems/${next.slug}`} className="group">
-          <span className="block text-muted">Next system</span>
+          <span className="block text-muted">Next project</span>
           <span className="mt-1 block font-display text-2xl tracking-[-0.03em] group-hover:text-accent md:text-3xl">
             {next.name}
           </span>
         </Link>
         <Link href="/systems" className="text-link flex min-h-11 items-center">
-          All systems
+          All projects
         </Link>
       </nav>
     </article>

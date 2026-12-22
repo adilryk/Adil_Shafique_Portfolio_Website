@@ -23,7 +23,7 @@ export default function HomePage() {
                 href="/systems"
                 className="flex min-h-12 items-center bg-accent px-6 font-semibold text-void hover:bg-ink"
               >
-                See the systems
+                See the projects
               </Link>
               <a
                 href={`mailto:${profile.email}`}
@@ -38,7 +38,7 @@ export default function HomePage() {
 
       <section className="page-gutter pt-20 md:pt-28" aria-labelledby="results-heading">
         <h2 id="results-heading" className="mb-12 max-w-[20ch] text-4xl md:text-5xl">
-          Four systems, with the numbers behind them
+          Four projects, with the numbers behind them
         </h2>
         <SystemList headingLevel="h3" />
       </section>

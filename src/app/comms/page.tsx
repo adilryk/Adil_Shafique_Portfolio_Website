@@ -3,7 +3,7 @@ import { TerminalModule } from "@/components/hud/TerminalModule";
 import { PHONE_IS_PUBLIC, profile, socialLinks } from "@/data/profile";
 
 export const metadata: Metadata = {
-  title: "Comms",
+  title: "Contact",
   description: `Email ${profile.name}, or explore the work from a terminal.`,
 };
 

@@ -99,8 +99,8 @@ export const commands: Readonly<Record<string, CommandSpec>> = {
         ),
       ),
   },
-  systems: {
-    usage: "systems",
+  projects: {
+    usage: "projects",
     help: "List the four projects",
     run: () => ({
       lines: [
@@ -113,14 +113,14 @@ export const commands: Readonly<Record<string, CommandSpec>> = {
     }),
   },
   show: {
-    usage: "show <system>",
+    usage: "show <project>",
     help: "Summarize one project",
     args: systemIds,
     run: (argument) => {
       const system = findSystem(argument);
       if (!system) {
         return fail(
-          argument ? `No system matches "${argument}".` : "Which system?",
+          argument ? `No project matches "${argument}".` : "Which project?",
           "Try show 1, 2, 3 or 4.",
         );
       }
@@ -195,7 +195,7 @@ export const commands: Readonly<Record<string, CommandSpec>> = {
       argument.toLowerCase() === "cv" ? saveCv() : fail("Try download cv."),
   },
   open: {
-    usage: "open <page or system>",
+    usage: "open <page or project>",
     help: "Go to a page",
     args: [...pageNames, ...systemIds],
     run: (argument) => {
@@ -210,7 +210,7 @@ export const commands: Readonly<Record<string, CommandSpec>> = {
       if (!href) {
         return fail(
           argument ? `No page matches "${argument}".` : "Which page?",
-          `Try open ${pageNames.join(", ")}, or a system number.`,
+          `Try open ${pageNames.join(", ")}, or a project number.`,
         );
       }
       return {

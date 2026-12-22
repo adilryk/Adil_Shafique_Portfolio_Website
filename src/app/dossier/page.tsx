@@ -12,7 +12,7 @@ import {
 import { systems } from "@/data/systems";
 
 export const metadata: Metadata = {
-  title: "Dossier",
+  title: "About",
   description: `Education, skills, projects and certifications for ${profile.name}, ${profile.role}.`,
 };
 

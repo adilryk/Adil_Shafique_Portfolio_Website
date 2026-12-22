@@ -4,7 +4,7 @@ import { ShaderLab } from "@/components/canvas/ShaderLab";
 import { pipelineStages, systems } from "@/data/systems";
 
 export const metadata: Metadata = {
-  title: "Pipeline",
+  title: "How it works",
   description:
     "How retrieval, agent orchestration and fine-tuning fit together across Adil Shafique's projects.",
 };
@@ -14,7 +14,7 @@ export default function PipelinePage() {
     <div className="page-gutter pt-16 md:pt-24">
       <h1 className="max-w-[14ch] text-5xl md:text-7xl">From a question to a checked answer</h1>
       <p className="mt-6 max-w-[58ch] text-lg text-ink/80">
-        Most of my work falls into three stages. Each one below links to the systems where I
+        Most of my work falls into three stages. Each one below links to the projects where I
         built it, and the particle field changes shape to match.
       </p>
 

@@ -31,7 +31,7 @@ const WELCOME: Entry = {
   lines: [{ text: "Type help to see the commands, or pick one below.", tone: "muted" }],
 };
 
-const SHORTCUTS = ["help", "whoami", "systems", "metrics", "contact"] as const;
+const SHORTCUTS = ["help", "whoami", "projects", "metrics", "contact"] as const;
 
 const TONE_CLASS: Record<NonNullable<OutputLine["tone"]>, string> = {
   normal: "",

@@ -130,8 +130,8 @@ export const certifications: readonly Certification[] = [
 
 export const routes: readonly SiteRoute[] = [
   { href: "/", label: "Home", description: "Start page" },
-  { href: "/systems", label: "Systems", description: "Four projects and their results" },
-  { href: "/pipeline", label: "Pipeline", description: "How retrieval, agents and fine-tuning fit together" },
-  { href: "/dossier", label: "Dossier", description: "Education, skills and certifications" },
-  { href: "/comms", label: "Comms", description: "Email and terminal" },
+  { href: "/systems", label: "Projects", description: "Four projects and their results" },
+  { href: "/pipeline", label: "How it works", description: "How retrieval, agents and fine-tuning fit together" },
+  { href: "/dossier", label: "About", description: "Education, skills and certifications" },
+  { href: "/comms", label: "Contact", description: "Email and terminal" },
 ];
