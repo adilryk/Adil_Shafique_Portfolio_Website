@@ -7,6 +7,8 @@ import { useScrubPlayer } from "./useScrubPlayer";
 /** Timeline positions where each of the five steps is complete. */
 const STEP_ENDS = [0, 0.25, 0.8, 0.97, 1] as const;
 const [START, QUANTIZED, TRAINED, TESTED] = STEP_ENDS;
+/** Read out by the slider. */
+const STEP_NAMES = ["Start", "Weights snapped to levels", "Adapter trained", "Unseen items tested", "Finished"] as const;
 const DURATION_MS = 13_000;
 
 const LEVELS = 16; // 4 bits
@@ -117,6 +119,7 @@ export function QLoRAExplainer({ system }: ExplainerProps) {
     <ExplainerFrame
       system={system}
       player={player}
+      lastStep={STEP_ENDS.length - 1}
       note={`The weights and the shape of the curve are illustrative. The item counts and the ${averageError.value} average error are the project's real figures.`}
     >
       <div>
@@ -131,7 +134,7 @@ export function QLoRAExplainer({ system }: ExplainerProps) {
           max={1}
           step={0.005}
           defaultValue={0}
-          aria-valuetext={system.flow[step].name}
+          aria-valuetext={STEP_NAMES[step]}
           onInput={(event) => scrub(event.currentTarget.valueAsNumber)}
           className="lab-slider"
         />

@@ -15,10 +15,13 @@ export interface Player {
   readonly isPlaying: boolean;
   /** Pauses, resumes, or replays from the start when already at the end. */
   readonly toggle: () => void;
-  /** Shows one step and stops playback. */
-  readonly goTo: (step: number) => void;
   /** Plays from the start. With reduced motion it shows the result at once. */
   readonly restart: () => void;
+}
+
+interface StepPlayer extends Player {
+  /** Shows one step and stops playback. */
+  readonly goTo: (step: number) => void;
 }
 
 interface StepPlayerOptions {
@@ -81,7 +84,7 @@ export function useStepPlayer({
   stepMs = 2400,
   stopAt = stepCount - 1,
   startAt = 0,
-}: StepPlayerOptions): Player {
+}: StepPlayerOptions): StepPlayer {
   const containerRef = useRef<HTMLElement>(null);
   const [step, setStep] = useState(startAt);
   const [isPlaying, setIsPlaying] = useState(false);

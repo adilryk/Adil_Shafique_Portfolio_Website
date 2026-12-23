@@ -6,7 +6,7 @@ import { stage } from "@/components/canvas/StageDirector";
 /**
  * Joins an explainer to the particle field behind the page. While it is on
  * screen, the particles behind it glow in the accent color. Each new step sends
- * a ripple out from its marker.
+ * a ripple out from its middle.
  */
 export function useStageAccent(containerRef: RefObject<HTMLElement | null>, step: number) {
   const isVisibleRef = useRef(false);
@@ -37,9 +37,9 @@ export function useStageAccent(containerRef: RefObject<HTMLElement | null>, step
   useEffect(() => {
     if (lastStepRef.current === step) return;
     lastStepRef.current = step;
-    const marker = containerRef.current?.querySelector('[aria-current="step"]');
-    if (!marker || !isVisibleRef.current) return;
-    const { left, top } = marker.getBoundingClientRect();
-    stage.ripple({ clientX: left + 6, clientY: top + 22 });
+    const container = containerRef.current;
+    if (!container || !isVisibleRef.current) return;
+    const { left, top, width, height } = container.getBoundingClientRect();
+    stage.ripple({ clientX: left + width / 2, clientY: top + height / 2 });
   }, [containerRef, step]);
 }

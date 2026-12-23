@@ -1,14 +1,8 @@
-export interface EncryptedSample {
-  readonly ciphertext: string;
-}
-
-const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
-
 /**
  * Encrypts text with a throwaway AES-GCM key that cannot leave the browser.
  * Resolves to null where Web Crypto is unavailable, such as plain HTTP.
  */
-export async function encryptSample(text: string): Promise<EncryptedSample | null> {
+export async function encryptSample(text: string): Promise<Uint8Array | null> {
   if (typeof crypto === "undefined" || !crypto.subtle) return null;
   try {
     const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
@@ -20,7 +14,7 @@ export async function encryptSample(text: string): Promise<EncryptedSample | nul
       key,
       new TextEncoder().encode(text),
     );
-    return { ciphertext: toBase64(new Uint8Array(encrypted)) };
+    return new Uint8Array(encrypted);
   } catch {
     return null;
   }

@@ -54,6 +54,12 @@ const TONES: readonly Tone[] = [
 ];
 
 const SAMPLE_KEY = "sample-key-not-real";
+const KEY_DOTS = 12;
+
+/** The pattern has fewer squares than the encrypted key has bytes. */
+const PATTERN_COLUMNS = 8;
+const PATTERN_ROWS = 4;
+const SQUARE = 16;
 
 const DRAFT_STEP = 2;
 const REVIEW_STEP = 3;
@@ -67,17 +73,41 @@ function LockIcon() {
   );
 }
 
+/** One square per encrypted byte, brighter for a higher value. */
+function EncryptedPattern({ bytes }: { bytes: Uint8Array | null }) {
+  return (
+    <svg
+      viewBox={`0 0 ${PATTERN_COLUMNS * SQUARE - 2} ${PATTERN_ROWS * SQUARE - 2}`}
+      role="img"
+      aria-label="The encrypted key, drawn as a random pattern of squares."
+      className="w-full max-w-52 fill-accent"
+    >
+      {Array.from({ length: PATTERN_COLUMNS * PATTERN_ROWS }, (_, index) => (
+        <rect
+          key={index}
+          x={(index % PATTERN_COLUMNS) * SQUARE}
+          y={Math.floor(index / PATTERN_COLUMNS) * SQUARE}
+          width={SQUARE - 2}
+          height={SQUARE - 2}
+          className="transition-opacity duration-300 ease-out"
+          style={{ opacity: 0.1 + 0.9 * ((bytes?.[index] ?? 0) / 255) }}
+        />
+      ))}
+    </svg>
+  );
+}
+
 /** Encrypts a sample key for real, so the badge describes something that happened. */
 function EncryptionBadge() {
   const [run, setRun] = useState(0);
-  const [ciphertext, setCiphertext] = useState<string | null>(null);
+  const [encrypted, setEncrypted] = useState<Uint8Array | null>(null);
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   useEffect(() => {
     let isCurrent = true;
     void encryptSample(SAMPLE_KEY).then((result) => {
       if (!isCurrent) return;
-      setCiphertext(result?.ciphertext ?? null);
+      setEncrypted(result);
       setIsUnavailable(result === null);
     });
     return () => {
@@ -92,18 +122,28 @@ function EncryptionBadge() {
         Encrypted in your browser
       </p>
       <dl className="mt-3 text-sm">
-        <dt className="text-muted">Sample API key</dt>
-        <dd className="font-mono text-[0.8125rem]">{SAMPLE_KEY}</dd>
-        <dt className="mt-3 text-muted">What gets stored</dt>
-        <dd className="min-h-10 font-mono text-[0.8125rem] break-all text-accent">
-          {isUnavailable ? "Encryption needs a secure (HTTPS) page." : (ciphertext ?? "Encrypting")}
+        <dt className="text-muted">A sample API key</dt>
+        <dd className="mt-2 flex h-3 items-center gap-1.5">
+          <span className="sr-only">Hidden</span>
+          {Array.from({ length: KEY_DOTS }, (_, index) => (
+            <span key={index} aria-hidden="true" className="size-1.5 rounded-full bg-ink" />
+          ))}
+        </dd>
+        <dt className="mt-4 text-muted">What gets stored</dt>
+        <dd className="mt-2">
+          {isUnavailable ? (
+            "Encryption needs a secure (HTTPS) page."
+          ) : (
+            <EncryptedPattern bytes={encrypted} />
+          )}
         </dd>
       </dl>
+      <p className="mt-3 text-sm text-ink/80">The same key gives a new pattern every time.</p>
       <button
         type="button"
         disabled={isUnavailable}
         onClick={() => setRun(run + 1)}
-        className="mt-3 min-h-11 border border-white/25 px-4 text-sm font-semibold enabled:hover:border-accent disabled:opacity-40"
+        className="mt-4 min-h-11 border border-white/25 px-4 text-sm font-semibold enabled:hover:border-accent disabled:opacity-40"
       >
         Encrypt again
       </button>
@@ -115,7 +155,7 @@ export function SocialCopilotExplainer({ system }: ExplainerProps) {
   // Opens on a finished draft that waits for approval, since that is the point of
   // the project. Only a person can move past the review.
   const player = useStepPlayer({
-    stepCount: system.flow.length,
+    stepCount: POSTED_STEP + 1,
     stopAt: REVIEW_STEP,
     startAt: REVIEW_STEP,
   });
@@ -144,7 +184,7 @@ export function SocialCopilotExplainer({ system }: ExplainerProps) {
     <ExplainerFrame
       system={system}
       player={framePlayer}
-      maxStep={isApproved ? POSTED_STEP : REVIEW_STEP}
+      lastStep={REVIEW_STEP}
       note="The post, tone names and drafts are samples written in advance. Nothing here is sent to LinkedIn."
     >
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">

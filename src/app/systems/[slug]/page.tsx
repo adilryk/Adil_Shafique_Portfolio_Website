@@ -61,12 +61,7 @@ export default async function SystemPage({ params }: SystemPageProps) {
         <p className="mt-8 max-w-[62ch] text-ink/80">{system.evidence}</p>
       </section>
 
-      <section aria-labelledby="flow-heading" className="mt-20">
-        <h2 id="flow-heading" className="mb-8 text-3xl md:text-4xl">
-          How it runs
-        </h2>
-        <ExplainerSlot system={system} />
-      </section>
+      <ExplainerSlot system={system} />
 
       <section aria-labelledby="build-heading" className="mt-20">
         <h2 id="build-heading" className="text-3xl md:text-4xl">

@@ -70,13 +70,11 @@ export function useScrubPlayer({ stepEnds, durationMs, draw }: ScrubPlayerOption
     setIsPlaying(!isPlaying);
   }, [isPlaying, show]);
 
-  const goTo = useCallback((next: number) => scrub(stepEnds[next]), [scrub, stepEnds]);
-
   const restart = useCallback(() => {
     const isReduced = prefersReducedMotion();
     show(isReduced ? 1 : 0);
     setIsPlaying(!isReduced);
   }, [show]);
 
-  return { containerRef, inputRef, step, isPlaying, toggle, goTo, restart, scrub };
+  return { containerRef, inputRef, step, isPlaying, toggle, restart, scrub };
 }

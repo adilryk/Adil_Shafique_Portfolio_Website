@@ -47,6 +47,9 @@ const QUESTIONS: readonly Question[] = [
 
 const MATCH_COUNT = 3;
 
+/** Question, search, matches, planner, plan on the phone. */
+const STEP_COUNT = 5;
+
 function findNearest(question: Question): readonly Place[] {
   const distance = ({ meaning }: Place) =>
     (meaning.x - question.meaning.x) ** 2 + (meaning.y - question.meaning.y) ** 2;
@@ -70,7 +73,7 @@ function planTrip(matches: readonly Place[]): readonly Place[] {
 const routeKey = (route: readonly Place[]) => route.map((place) => place.name).join(" > ");
 
 export function TravelBuddyExplainer({ system }: ExplainerProps) {
-  const player = useStepPlayer({ stepCount: system.flow.length });
+  const player = useStepPlayer({ stepCount: STEP_COUNT });
   const { step, restart } = player;
   const [question, setQuestion] = useState(QUESTIONS[0]);
   /** The route from every planner run for this question, first run first. */
@@ -91,6 +94,7 @@ export function TravelBuddyExplainer({ system }: ExplainerProps) {
     <ExplainerFrame
       system={system}
       player={player}
+      lastStep={STEP_COUNT - 1}
       note="A small working model with sample places. Its map has two dimensions, where real sentence embeddings have hundreds, and its planner uses one rule."
     >
       <div role="group" aria-label="Sample questions" className="grid gap-2 md:grid-cols-3">

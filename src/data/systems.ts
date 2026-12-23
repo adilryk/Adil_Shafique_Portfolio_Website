@@ -18,11 +18,6 @@ export interface Metric {
   readonly separator?: string;
 }
 
-export interface FlowStep {
-  readonly name: string;
-  readonly detail: string;
-}
-
 export interface CaseSection {
   readonly title: string;
   readonly body: string;
@@ -45,8 +40,6 @@ export interface System {
   /** What the figures do and do not show. */
   readonly evidence: string;
   readonly sections: readonly CaseSection[];
-  /** The path a request or a training run takes, in order. */
-  readonly flow: readonly FlowStep[];
   /** Shown as private, available on request, while it is empty. */
   readonly repoUrl: ExternalUrl;
   readonly demoUrl: ExternalUrl;
@@ -98,7 +91,7 @@ export const systems: readonly System[] = [
       },
       {
         title: "Citations are checked automatically",
-        body: "A LangGraph workflow passes answers through a fact-checking step, and a verification harness tests the cited lines against the source.",
+        body: "Every answer goes through a separate fact-checking step, which tests the cited lines against the source.",
       },
       {
         title: "Functions are traced step by step",
@@ -108,12 +101,6 @@ export const systems: readonly System[] = [
         title: "Mock interviews are scored",
         body: "The same understanding of the code powers practice interviews, with scored feedback on your answers.",
       },
-    ],
-    flow: [
-      { name: "Question", detail: "You ask about a codebase" },
-      { name: "LangGraph nodes", detail: "The workflow drafts an answer" },
-      { name: "Fact-checker", detail: "Citations are tested against the source" },
-      { name: "Cited lines", detail: "The answer links to exact lines" },
     ],
     repoUrl: "https://github.com/adilryk/CodeAnatomy",
     demoUrl: null,
@@ -165,13 +152,6 @@ export const systems: readonly System[] = [
           : "The trained adapter is stored on Hugging Face Hub, separate from the base model it extends. The repository is private at the moment, so there is no public download.",
       },
     ],
-    flow: [
-      { name: "Descriptions", detail: "20,000 products for training" },
-      { name: "4-bit base model", detail: "Llama 3.2 3B, quantized and frozen" },
-      { name: "LoRA adapter", detail: "The only weights that train" },
-      { name: "Held-out test", detail: "200 items, $67.07 average error" },
-      { name: "Hugging Face Hub", detail: ADAPTER_URL ? "The adapter is public" : "The adapter is stored privately" },
-    ],
     repoUrl: "https://github.com/adilryk/Price_Prediction_Llama_3_2_3B_QLora_FineTuned",
     demoUrl: null,
     hfUrl: ADAPTER_URL,
@@ -220,13 +200,6 @@ export const systems: readonly System[] = [
         body: "People sign in with JWT-backed accounts, Google or Facebook. Moderators work from a separate portal built in React and TypeScript.",
       },
     ],
-    flow: [
-      { name: "Question", detail: "A traveler asks in the Flutter app" },
-      { name: "Embedding search", detail: "Sentence-BERT finds the closest matches" },
-      { name: "Places dataset", detail: "Curated records for Pakistan" },
-      { name: "Trip planner", detail: "Fixed rules build the itinerary" },
-      { name: "Flutter app", detail: "The plan appears on the phone" },
-    ],
     repoUrl: null,
     demoUrl: null,
     hfUrl: null,
@@ -270,13 +243,6 @@ export const systems: readonly System[] = [
         title: "Leads leave in a usable format",
         body: "The extension captures leads and exports them cleanly to Google Sheets or CSV.",
       },
-    ],
-    flow: [
-      { name: "LinkedIn post", detail: "You pick something to answer" },
-      { name: "Tone", detail: "One of eight, customizable" },
-      { name: "Draft", detail: "The model writes a reply" },
-      { name: "Your review", detail: "You approve it or leave it" },
-      { name: "Reply", detail: "Only approved text is posted" },
     ],
     repoUrl: "https://github.com/adilryk/Social-AI-Copilot",
     demoUrl: null,
