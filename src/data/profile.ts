@@ -28,7 +28,7 @@ export const profile = {
   focus: "Evaluated LLM Systems, Multi-Agent Workflows & Full-Stack AI",
   location: "Lahore, Pakistan",
   availability:
-    "Open to Junior AI Engineer & Applied AI roles — Available immediately / graduating Jan 2027 (Lahore & Remote)",
+    "Open to AI Engineer & Applied AI roles — Available immediately / graduating Jan 2027 (Lahore & Remote)",
   email: "adilshafiqryk007@gmail.com",
   phone: "0325-0336184",
   github: "https://github.com/adilryk" as ExternalUrl,
